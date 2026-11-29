@@ -12,7 +12,7 @@ const int BOMBA = 2;
 const float LIMITE_LIGAR = 30.0;
 const float LIMITE_DESLIGAR = 60.0;
 
-const unsigned long intervaloControle - 1000;
+const unsigned long intervaloControle = 1000;
 const unsigned long intervaloEnvio = 5000;
 const unsigned long timeoutWifi = 20000;
 const uint16_t timeoutHttp = 5000;
@@ -22,7 +22,7 @@ const int amostras = 10;
 unsigned long ultimoContole = 0;
 unsigned long ultimoEnvio = 0;
 bool bombaLigada = false;
-float umidadeAtual = NaN;
+float umidadeAtual = NAN;
 
 float lerPotenciometro() {
     long soma = 0;
@@ -51,7 +51,7 @@ void controlarBomba(float umidade) {
 }
 
 bool conexaoWifi() {
-    WiFi.mode(WIFI_STA):
+    WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
     WiFi.begin(ssid, senha);
     Serial.print("Conectando ao wifi");
@@ -59,7 +59,7 @@ bool conexaoWifi() {
     unsigned long inicio = millis();
 
     while(WiFi.status() != WL_CONNECTED) {
-        if (millis() - inicio > timeoutWiFi) {
+        if (millis() - inicio > timeoutWifi) {
             Serial.println("\nTimeout ao tentar conexão com wifi");
             
             return false;
@@ -76,7 +76,7 @@ bool conexaoWifi() {
 
 void enviarLeitura(float umidade, bool bomba) {
     if (isnan(umidade)) {
-        Serial.println("Envio cancelado devido a leitura inválida do sensor.")
+        Serial.println("Envio cancelado devido a leitura inválida do sensor.");
         
         return;
     }
@@ -122,6 +122,13 @@ void enviarLeitura(float umidade, bool bomba) {
 }
 
 void setup() {
+    Serial.begin(115200);
+    pinMode(BOMBA, OUTPUT);
+    digitalWrite(BOMBA, LOW);
+    conexaoWifi();
+}
+
+void loop() {
     unsigned long agora = millis();
 
     if (agora - ultimoContole >= intervaloControle) {
