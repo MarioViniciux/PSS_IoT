@@ -1,7 +1,8 @@
 const express = require("express")
+const path = require("path")
 
 // Quantidade máxima de leituras mantidas em memória; ao exceder, a mais antiga é descartada
-const MAX_LEITURAS = 500;
+const MAX_LEITURAS = 500
 // Histórico de leituras em memória (ordem cronológica); é perdido ao reiniciar o servidor
 const leituras = []
 
@@ -11,6 +12,9 @@ const PORT = process.env.PORT || 3000
 
 // Interpreta o corpo das requisições como JSON (o ESP32 envia application/json)
 app.use(express.json())
+
+// Serve o painel (../dashboard) na raiz, na mesma origem da API, para o fetch("/api/leituras") funcionar
+app.use(express.static(path.join(__dirname, "..", "dashboard")))
 
 // POST /api/leituras: recebe uma leitura enviada pelo ESP32.
 // Corpo esperado: { device: string, umidade: number (percentual de 0 a 100), bomba: boolean }.
