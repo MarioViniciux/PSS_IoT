@@ -3,9 +3,9 @@
 #include <ArduinoJson.h>
 
 // Credenciais e endpoint informados pelo usuário.
-const char* ssid = ;   // Nome da rede Wi-Fi
-const char* senha = ;  // Senha da rede Wi-Fi
-const char* url = ;    // Endpoint da API que recebe as leituras (POST)
+const char* ssid = "";   // Nome da rede Wi-Fi
+const char* senha = "";  // Senha da rede Wi-Fi
+const char* url = "";    // Endpoint da API que recebe as leituras (POST)
 
 const int SENSOR = 34; // GPIO do potenciômetro que simula o sensor de umidade (ADC)
 const int BOMBA = 2;   // GPIO de saída que aciona a bomba
