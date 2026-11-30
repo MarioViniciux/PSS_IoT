@@ -1,0 +1,115 @@
+:root { 
+        --bg:#f5f7fa; 
+        --card:#fff; 
+        --text:#1c2733; 
+        --muted:#6b7a8c; 
+        --line:#e3e8ee;
+        --accent:#2b7de9; 
+        --on:#1f9d55; 
+        --off:#8a97a6; 
+        --warn:#d9822b; 
+}
+
+@media (prefers-color-scheme: dark) {
+    :root { 
+        --bg:#12171d; 
+        --card:#1b222b; 
+        --text:#e6ebf1; 
+        --muted:#8c9aab; 
+        --line:#2a3440;
+        --accent:#5aa2ff; 
+        --on:#3ecf7a; 
+        --off:#7b8896; 
+        --warn:#f0a050; 
+        }
+}
+
+* { box-sizing:border-box; }
+
+body { 
+        margin:0; 
+        background:var(--bg); 
+        color:var(--text); 
+        font:16px system-ui,sans-serif; 
+}
+
+main { 
+        max-width:960px; 
+        margin:0 auto; 
+        padding:24px 16px; 
+}
+
+h1 { 
+        font-size:1.3rem; 
+        margin:0 0 4px; 
+}
+
+.sub { 
+        color:var(--muted); 
+        font-size:.9rem; 
+        margin-bottom:20px; 
+}
+
+.grid { 
+        display:grid; 
+        grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); 
+        gap:12px; 
+        margin-bottom:12px; 
+}
+
+.card { 
+        background:var(--card); 
+        border:1px solid var(--line); 
+        border-radius:10px; 
+        padding:16px; 
+}
+
+.label { 
+        color:var(--muted); 
+        font-size:.8rem; 
+        text-transform:uppercase; 
+        letter-spacing:.04em; 
+}
+
+.value { 
+        font-size:2rem; 
+        font-weight:600; 
+        margin-top:4px; 
+}
+
+.pill { 
+        display:inline-block; 
+        padding:2px 10px; 
+        border-radius:99px; 
+        font-size:1rem; 
+        color:#fff; 
+}
+
+canvas { 
+        width:100%; 
+        height:260px; 
+        display:block; 
+}
+
+table { 
+        width:100%; 
+        border-collapse:collapse; 
+        font-size:.9rem; 
+}
+
+th, td { 
+        text-align:left; 
+        padding:8px 6px; 
+        border-bottom:1px solid var(--line); 
+}
+
+th { 
+        color:var(--muted); 
+        font-weight:500; 
+}
+
+.empty { 
+        color:var(--muted); 
+        padding:20px 0; 
+        text-align:center; 
+}

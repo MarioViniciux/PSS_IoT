@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de Irrigação</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Dashboard de Irrigação</h1>
+  <div class="sub" id="status">Aguardando dados…</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Umidade do solo</div>
+      <div class="value" id="umidade">–</div>
+    </div>
+    <div class="card">
+      <div class="label">Bomba</div>
+      <div class="value"><span class="pill" id="bomba" style="background:var(--off)">–</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Dispositivo</div>
+      <div class="value" id="device" style="font-size:1.3rem">–</div>
+    </div>
+    <div class="card">
+      <div class="label">Leituras recebidas</div>
+      <div class="value" id="total">0</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="label" style="margin-bottom:8px">Umidade ao longo do tempo (linhas tracejadas: limites 30% e 60%)</div>
+    <canvas id="grafico"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:8px">Últimas leituras</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Horário</th>
+          <th>Dispositivo</th>
+          <th>Umidade</th><th>Bomba</th>
+        </tr>
+      </thead>
+      <tbody id="tabela"></tbody>
+    </table>
+    <div class="empty" id="vazio">Nenhuma leitura recebida ainda.</div>
+  </div>
+</main>
+</body>
+</html>
