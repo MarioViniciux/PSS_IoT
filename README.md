@@ -1,5 +1,11 @@
 # Simulador de Umidade do Solo
 
+## Uso de IA
+O Claude foi utilizado como apoio operacional no fluxo de desenvolvimento por meio das seguintes skills:
+   - document-code: documentação de código em arquivos como server/server.js.
+   - readme-project: estruturação e atualização da documentação do projeto.
+   - esp32-build-check: verificação da compilação do código destinado ao ESP32.
+
 ## Visão geral
 
 Simulador de um sistema de irrigação com três partes. Um ESP32 lê um potenciômetro que faz o papel do sensor de umidade do solo e liga ou desliga uma bomba por histerese. As leituras são enviadas por Wi-Fi a um servidor Node.js, e um painel web mostra os dados quase em tempo real.
