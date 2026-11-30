@@ -2,7 +2,20 @@
 
 ## Visão geral
 
-Firmware para ESP32 que simula um sistema de irrigação. Um potenciômetro faz o papel do sensor de umidade do solo. Uma bomba é ligada e desligada por histerese. As leituras são enviadas por Wi-Fi em um POST com JSON.
+Simulador de um sistema de irrigação com três partes. Um ESP32 lê um potenciômetro que faz o papel do sensor de umidade do solo e liga ou desliga uma bomba por histerese. As leituras são enviadas por Wi-Fi a um servidor Node.js, e um painel web mostra os dados quase em tempo real.
+
+```
+ESP32 --POST JSON--> servidor (Express) <--GET /api/leituras-- painel (navegador)
+```
+
+## Estrutura do projeto
+
+```
+firmware/firmware.ino   Sketch do ESP32 (Arduino): leitura, bomba e envio
+server/server.js        API Express e servidor do painel
+server/package.json     Dependências e script de início
+dashboard/              Painel estático (index.html, script.js, style.css)
+```
 
 ## Hardware
 
@@ -13,7 +26,7 @@ Firmware para ESP32 que simula um sistema de irrigação. Um potenciômetro faz 
 
 O ADC lê de 0 a 4095 (12 bits). O valor é convertido para um percentual de 0 a 100%.
 
-## Como funciona
+## Firmware
 
 ### Ciclo de controle
 
@@ -38,6 +51,33 @@ A cada `intervaloEnvio` (5000 ms), o firmware envia a leitura atual com POST em 
 
 Na partida, o firmware tenta conectar ao Wi-Fi por até `timeoutWifi` (20000 ms).
 
+## Servidor e API
+
+O servidor usa Express e escuta em `0.0.0.0`, na porta da variável de ambiente `PORT` (padrão 3000). Assim, o ESP32 alcança o servidor pela rede local.
+
+| Método | Rota             | Corpo                                          | Respostas                                  |
+|--------|------------------|------------------------------------------------|--------------------------------------------|
+| POST   | `/api/leituras`  | `{ device, umidade, bomba }` em JSON           | `201 { ok: true }` ou `400 { erro }`       |
+| GET    | `/api/leituras`  | –                                              | `200` com a lista de leituras em JSON      |
+
+- O POST valida os tipos: `device` é texto, `umidade` é número entre 0 e 100, `bomba` é booleano.
+- Cada leitura guardada recebe `recebidoEm`, com data e hora em ISO 8601 (UTC).
+- O servidor mantém no máximo `MAX_LEITURAS` (500) leituras em memória. Ao passar disso, descarta a mais antiga.
+- O histórico é perdido quando o servidor reinicia.
+- O GET devolve as leituras da mais antiga para a mais recente, ou uma lista vazia.
+
+## Painel (dashboard)
+
+O servidor entrega a pasta `dashboard/` na raiz, na mesma origem da API. Por isso o `fetch("/api/leituras")` do painel funciona sem CORS. Abra o painel pelo servidor, não como arquivo solto.
+
+O painel consulta a API a cada `INTERVALO` (3 s) e mostra:
+
+- cards com a umidade atual, o estado da bomba, o dispositivo e o total de leituras recebidas;
+- um gráfico da umidade ao longo do tempo, com linhas tracejadas nos limites de 30% e 60%;
+- uma tabela com as 20 últimas leituras.
+
+Se o servidor não responder, o painel mostra "Sem conexão com o servidor".
+
 ## Payload
 
 ```json
@@ -52,31 +92,58 @@ Na partida, o firmware tenta conectar ao Wi-Fi por até `timeoutWifi` (20000 ms)
 - `umidade`: percentual com uma casa decimal.
 - `bomba`: `true` quando a bomba está ligada.
 
+Esses campos são um contrato: o firmware os envia, o servidor os valida e o painel os lê. Ao mudar um deles, mude nas três partes.
+
 ## Configuração
 
-Preencha as constantes no início de `main.ino`:
+### Firmware
+
+Preencha as constantes no início de `firmware/firmware.ino`:
 
 ```cpp
 const char* ssid = "MinhaRede";
 const char* senha = "minha-senha";
-const char* url = "https://exemplo.com/api/leituras";
+const char* url = "http://192.168.0.10:3000/api/leituras";
 ```
 
-## Compilar e gravar
+O firmware usa `WiFiClient` simples, então `url` deve começar com `http://`. O endereço é o IP, na rede local, do computador que roda o servidor. Não grave credenciais reais em repositórios públicos.
 
-Requisitos:
+### Servidor
 
-- core `esp32:esp32`;
-- biblioteca ArduinoJson v7.
+A porta padrão é 3000. Para mudar, defina `PORT`:
 
 ```sh
-arduino-cli core install esp32:esp32
-arduino-cli lib install ArduinoJson
+PORT=8080 node server.js
 ```
 
-O `arduino-cli` exige que a pasta do sketch tenha o mesmo nome do `.ino`. Para verificar o build, use a skill `esp32-build-check`, que compila uma cópia em uma pasta temporária:
+## Como executar
 
-```sh
-arduino-cli compile --fqbn esp32:esp32:esp32 <pasta>/main
-arduino-cli upload --fqbn esp32:esp32:esp32 -p <porta> <pasta>/main
-```
+1. Inicie o servidor:
+
+   ```sh
+   cd server
+   npm install
+   node server.js
+   ```
+
+2. Abra o painel em `http://localhost:3000`.
+
+3. Compile e grave o firmware. Requisitos:
+
+   - core `esp32:esp32`;
+   - biblioteca ArduinoJson v7.
+
+   ```sh
+   arduino-cli core install esp32:esp32
+   arduino-cli lib install ArduinoJson
+   arduino-cli compile --fqbn esp32:esp32:esp32 firmware
+   arduino-cli upload --fqbn esp32:esp32:esp32 -p <porta> firmware
+   ```
+
+   A pasta `firmware` tem o mesmo nome do `.ino`, como o `arduino-cli` exige. Para verificar só o build, use a skill `esp32-build-check`.
+
+## Limitações
+
+- O histórico fica só em memória e some quando o servidor reinicia.
+- Os limites de 30% e 60% existem duas vezes: nas constantes do firmware e no `dashboard/script.js`. Ao mudar um, mude o outro.
+- O potenciômetro não precisa de calibração. Um sensor capacitivo real lê invertido (seco = valor alto) e precisaria de calibração.
